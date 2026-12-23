@@ -1,9 +1,11 @@
 import http from 'node:http';
+import fs from 'node:fs';
 import { WebSocketServer } from 'ws';
 import pg from 'pg';
 const boot = Date.now();
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const server = http.createServer(async (req, res) => {
+  if (['/index.html','/pawn.glb','/sf.wasm'].includes(req.url)) return fs.createReadStream('dist' + req.url).pipe(res);
   let db = 'ok';
   try { await pool.query('select 1'); } catch (e) { db = 'error ' + (e.code || e.name); }
   res.setHeader('content-type', 'application/json');
